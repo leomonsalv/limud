@@ -1,0 +1,10 @@
+import { useContext } from 'react'
+import { ContextoTema } from '@/contextos/ContextoTema'
+
+export function useTema() {
+  const contexto = useContext(ContextoTema)
+  if (!contexto) {
+    throw new Error('useTema debe usarse dentro de un ProveedorTema')
+  }
+  return contexto
+}

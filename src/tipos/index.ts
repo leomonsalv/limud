@@ -1,0 +1,7 @@
+export * from './usuario'
+export * from './estudiante'
+export * from './docente'
+export * from './curso'
+export * from './calificacion'
+export * from './asistencia'
+export * from './matricula'
