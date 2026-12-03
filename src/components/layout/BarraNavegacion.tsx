@@ -1,56 +1,125 @@
-import { GraduationCap, Moon, Sun } from 'lucide-react'
+import {
+  PanelLeft,
+  ChevronRight,
+  Search,
+  Moon,
+  Sun,
+} from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { Badge } from '@/components/ui/badge'
 import { useTema } from '@/hooks/useTema'
+import { ITEMS_MENU } from './menuNavegacion'
 
 interface BarraNavegacionProps {
-  alAlternarMenu?: () => void
+  moduloActivo: string
+  alSeleccionarModulo?: (id: string) => void
+  alAlternarMenuMovil?: () => void
+  alAlternarBarraEscritorio?: () => void
+  alAbrirBusqueda?: () => void
 }
 
-export function BarraNavegacion({ alAlternarMenu }: BarraNavegacionProps) {
+export function BarraNavegacion({
+  moduloActivo,
+  alSeleccionarModulo,
+  alAlternarMenuMovil,
+  alAlternarBarraEscritorio,
+  alAbrirBusqueda,
+}: BarraNavegacionProps) {
   const { tema, cambiarTema } = useTema()
 
+  const itemActual = ITEMS_MENU.find((m) => m.id === moduloActivo)
+  const esDashboard = moduloActivo === 'dashboard'
+
   return (
-    <header className="sticky top-0 z-30 flex h-16 w-full items-center justify-between border-b bg-background/95 px-4 backdrop-blur supports-[backdrop-filter]:bg-background/60 sm:px-6">
-      <div className="flex items-center gap-3">
-        {alAlternarMenu && (
+    <header className="sticky top-0 z-30 flex h-13 w-full items-center justify-between gap-4 border-b border-border/60 bg-background/90 px-4 backdrop-blur supports-[backdrop-filter]:bg-background/75 sm:px-6 print:hidden">
+      {/* Izquierda: Toggle de barra lateral + Breadcrumb minimalista */}
+      <div className="flex items-center gap-2 min-w-0">
+        {alAlternarMenuMovil && (
           <Button
+            type="button"
             variant="ghost"
             size="icon"
-            className="md:hidden"
-            onClick={alAlternarMenu}
-            aria-label="Abrir menú"
+            className="md:hidden h-8 w-8 rounded-lg text-muted-foreground hover:text-foreground"
+            onClick={alAlternarMenuMovil}
+            aria-label="Abrir menú lateral"
           >
-            <span className="text-xl">☰</span>
+            <PanelLeft className="h-4 w-4" />
           </Button>
         )}
-        <div className="flex items-center gap-2.5">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-sm">
-            <GraduationCap className="h-6 w-6" />
-          </div>
-          <div>
-            <span className="text-lg font-bold tracking-tight">Limud</span>
-            <span className="hidden text-xs text-muted-foreground sm:inline-block sm:ml-2">
-              Gestión Escolar
-            </span>
-          </div>
-        </div>
+
+        {alAlternarBarraEscritorio && (
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            className="hidden md:inline-flex h-8 w-8 rounded-lg text-muted-foreground hover:text-foreground"
+            onClick={alAlternarBarraEscritorio}
+            title="Alternar barra lateral (⌘B)"
+            aria-label="Alternar barra lateral"
+          >
+            <PanelLeft className="h-4 w-4" />
+          </Button>
+        )}
+
+        <div className="h-4 w-px bg-border/70 hidden sm:block mx-0.5" />
+
+        <nav aria-label="Ruta actual" className="flex items-center gap-1.5 text-[13px] min-w-0">
+          {esDashboard || !itemActual ? (
+            <span className="font-medium text-foreground truncate">Inicio</span>
+          ) : (
+            <>
+              <button
+                type="button"
+                onClick={() => alSeleccionarModulo?.('dashboard')}
+                className="text-muted-foreground hover:text-foreground transition-colors shrink-0 hidden sm:inline"
+              >
+                {itemActual.grupo}
+              </button>
+              <ChevronRight className="h-3.5 w-3.5 text-muted-foreground/60 shrink-0 hidden sm:inline" />
+              <span className="font-medium text-foreground truncate">{itemActual.titulo}</span>
+            </>
+          )}
+        </nav>
       </div>
 
-      <div className="flex items-center gap-3">
-        <Badge variant="outline" className="hidden sm:inline-flex border-primary/20 text-xs">
-          Año Lectivo 2026
-        </Badge>
-        <Badge variant="secondary" className="text-xs">
-          Modo Demo
-        </Badge>
+      {/* Derecha: Búsqueda rápida y alternador de tema */}
+      <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        {alAbrirBusqueda && (
+          <>
+            <button
+              type="button"
+              onClick={alAbrirBusqueda}
+              className="hidden sm:flex h-8 w-48 lg:w-64 items-center justify-between rounded-lg border border-border/70 bg-muted/30 px-2.5 text-xs text-muted-foreground hover:bg-muted/60 hover:text-foreground transition-colors"
+            >
+              <span className="flex items-center gap-2 truncate">
+                <Search className="h-3.5 w-3.5 shrink-0" />
+                <span className="truncate">Buscar módulos...</span>
+              </span>
+              <kbd className="rounded border border-border/80 bg-background px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground">
+                ⌘K
+              </kbd>
+            </button>
+
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              className="sm:hidden h-8 w-8 rounded-lg text-muted-foreground hover:text-foreground"
+              onClick={alAbrirBusqueda}
+              aria-label="Buscar"
+            >
+              <Search className="h-4 w-4" />
+            </Button>
+          </>
+        )}
 
         <Button
+          type="button"
           variant="ghost"
           size="icon"
           onClick={() => cambiarTema(tema === 'oscuro' ? 'claro' : 'oscuro')}
           title="Alternar tema"
           aria-label="Alternar tema claro y oscuro"
+          className="h-8 w-8 rounded-lg text-muted-foreground hover:text-foreground"
         >
           {tema === 'oscuro' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
         </Button>
